@@ -10,9 +10,9 @@ import createLogger from "./lib/logger.ts";
 import { Personalities, type Personality } from "./personality.ts";
 import { setHealthCheckFunction } from "./status-server.ts";
 
-const logger = createLogger("Awsta");
+const logger = createLogger("Tingle");
 
-export default class Awsta {
+export default class Tingle {
   public config!: Config;
   public client!: Client;
   public openai!: OpenAI;
@@ -298,8 +298,8 @@ export default class Awsta {
    * Creates an instance and resolves after the Discord client is ready.
    */
   public static async create(config: Config, openai: OpenAI) {
-    const deferred = new Deferred<Awsta, Error>();
-    const instance = new Awsta();
+    const deferred = new Deferred<Tingle, Error>();
+    const instance = new Tingle();
     const client = new Client({
       intents: ["Guilds", "GuildMessages", "GuildMessageReactions", "MessageContent"],
     });

@@ -25,7 +25,7 @@ const CALLBACK_PATH = "/auth/callback";
 // Store credentials under the user's config directory, never in the project.
 const DEFAULT_CREDENTIALS_PATH = join(
   process.env.XDG_CONFIG_HOME ?? join(homedir(), ".config"),
-  "awsta",
+  "tingle",
   "chatgpt.json",
 );
 
@@ -389,11 +389,11 @@ async function runInteractiveOAuth(
     }
   } else {
     // The first authorization dynamically registers this local open-source client.
-    authorizationParameters.set("agent_name_hint", "awsta");
+    authorizationParameters.set("agent_name_hint", "tingle");
   }
   authorizationUrl.search = authorizationParameters.toString();
 
-  logger.info("Open this URL to sign in to ChatGPT for Awsta:");
+  logger.info("Open this URL to sign in to ChatGPT for Tingle:");
   logger.info(terminalLink(authorizationUrl.toString(), authorizationUrl.toString()));
 
   try {

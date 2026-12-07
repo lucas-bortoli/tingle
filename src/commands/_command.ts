@@ -1,6 +1,6 @@
 import type { Message } from "discord.js";
 import type * as z from "zod";
-import type Awsta from "../awsta.ts";
+import type Tingle from "../tingle.ts";
 import ApplicationError, { type ErrorContext } from "../lib/application-error.ts";
 import type { Personality } from "../personality.ts";
 
@@ -11,7 +11,7 @@ export interface Command<A extends z.ZodType> {
   argsSchema: A;
   parsePositionalArgs: (positionalArgs: string[]) => z.output<A>;
   execute: (
-    awsta: Awsta,
+    tingle: Tingle,
     args: z.output<A>,
     message: Message,
     personality: Personality,
@@ -25,7 +25,7 @@ export function command<A extends z.ZodType>(builder: {
   argsSchema: A;
   parsePositionalArgs: (positionalArgs: string[]) => z.output<A>;
   execute: (
-    awsta: Awsta,
+    tingle: Tingle,
     args: z.output<A>,
     message: Message,
     personality: Personality,

@@ -1,6 +1,6 @@
-# Awsta
+# Tingle
 
-Awsta is a Discord bot that can answer prefixed `.ask` commands using the bot
+Tingle is a Discord bot that can answer prefixed `.ask` commands using the bot
 operator's ChatGPT plan through Sign in with ChatGPT.
 
 ## Setup
@@ -8,12 +8,14 @@ operator's ChatGPT plan through Sign in with ChatGPT.
 1. Copy `.env.example` to `.env` and set `DISCORD_TOKEN`.
 2. Run `npm install` and `npm start`.
 3. On first launch, open the sign-in URL printed in the terminal and authorize
-   Awsta. Credentials are stored outside the project in
-   `~/.config/awsta/chatgpt.json` with owner-only file permissions.
+   Tingle. Credentials are stored outside the project under
+   `tingle/chatgpt.json` in the system temporary directory by default, with
+   owner-only file permissions. Set `AWSTA_OPENAI_CREDS_FILE` to use a different
+   path or reuse an existing credential file.
 
 Set `CHATGPT_MODEL` to choose a model available to the signed-in account.
 
-Awsta also rewrites links from X/Twitter, Instagram, and TikTok for enhanced
+Tingle also rewrites links from X/Twitter, Instagram, and TikTok for enhanced
 embeds. It reposts ordinary link messages through a webhook using the sender’s
 server display name and avatar, then deletes the original.
 

@@ -19,7 +19,7 @@ export default command({
       query: positionalArgs.join(" "),
     };
   },
-  execute: async (_awsta, args, message) => {
+  execute: async (_tingle, args, message) => {
     // Fetch a generous result set so reaction-based pagination has room to move.
     const results = await search({ query: args.query, language: "pt-BR", max: 99 });
 

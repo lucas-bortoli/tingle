@@ -1,5 +1,5 @@
 import OpenAI from "openai";
-import Awsta from "./awsta.ts";
+import Tingle from "./tingle.ts";
 import { loadConfig } from "./config.ts";
 import createLogger from "./lib/logger.ts";
 import * as openaiAuth from "./lib/openai-auth.ts";
@@ -18,6 +18,6 @@ const openai = new OpenAI({
   maxRetries: 0,
 });
 
-Awsta.create(config, openai).catch((error) => {
+Tingle.create(config, openai).catch((error) => {
   logger.error("Creation failed:", error);
 });

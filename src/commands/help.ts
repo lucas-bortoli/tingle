@@ -8,7 +8,7 @@ export default command({
   description: "Lista todos os comandos disponíveis",
   argsSchema: z.object({}),
   parsePositionalArgs: () => ({}),
-  execute: async (awsta, _args, message, personality) => {
+  execute: async (tingle, _args, message, personality) => {
     const embed = new EmbedBuilder();
 
     for (const command of personality.commands) {
@@ -21,7 +21,7 @@ export default command({
       });
     }
 
-    embed.setImage(awsta.client.user?.avatarURL({ size: 64 }) ?? null);
+    embed.setImage(tingle.client.user?.avatarURL({ size: 64 }) ?? null);
     embed.setFooter({
       text: 'Converse comigo! "@Tingle, por que a lua parece maior?", ou "@Tingle, pesquise resultados das eleições em 2026 no Brasil"',
     });

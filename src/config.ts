@@ -57,7 +57,7 @@ export function loadConfig(env: NodeJS.ProcessEnv) {
   const adminIds = split(env.BOT_ADMINS);
 
   const openaiCredentialsFile =
-    env.AWSTA_OPENAI_CREDS_FILE ?? join(tmpdir(), "awsta", "chatgpt.json");
+    env.AWSTA_OPENAI_CREDS_FILE ?? join(tmpdir(), "tingle", "chatgpt.json");
 
   const statusServerHostname = env.STATUS_SERVER_HOSTNAME ?? "0.0.0.0";
   const statusServerPort = integer(env.STATUS_SERVER_PORT, 3000);
