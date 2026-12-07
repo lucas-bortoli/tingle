@@ -167,11 +167,18 @@ export async function replaceSocialLinks(message: Message<true>): Promise<void> 
     const webhook = await lookup;
 
     operation = "send repost";
+    // Request a static PNG for Discord's webhook avatar override. A member's
+    // server avatar takes precedence, then discord.js falls back to their user
+    // avatar or their default avatar.
+    const avatarOptions = { extension: "png" as const };
+    const avatarURL =
+      message.member?.displayAvatarURL(avatarOptions) ??
+      message.author.displayAvatarURL(avatarOptions);
     const repost = await webhook.send({
       content,
       threadId,
       username: message.member?.displayName ?? message.author.displayName,
-      avatarURL: message.member?.displayAvatarURL() ?? message.author.displayAvatarURL(),
+      avatarURL,
       // The original already handled notifications. Suppress them on the copy.
       allowedMentions: { parse: [] },
     });

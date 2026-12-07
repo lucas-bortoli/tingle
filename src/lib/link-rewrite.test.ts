@@ -44,7 +44,13 @@ function mockDiscord(failure?: "send" | "delete") {
   };
   const message = {
     author: { bot: false },
-    member: { displayName: "Server name", displayAvatarURL: () => "avatar" },
+    member: {
+      displayName: "Server name",
+      displayAvatarURL: (options: { extension: string }) => {
+        assert.equal(options.extension, "png");
+        return "avatar";
+      },
+    },
     type: MessageType.Default,
     attachments: new Collection(),
     stickers: new Collection(),
