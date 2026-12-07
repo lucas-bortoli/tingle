@@ -226,7 +226,15 @@ export default class Tingle {
     if (message.author.bot || !message.inGuild()) return;
 
     const isCommand = message.content.startsWith(this.config.prefix);
-    const mentionsBot = this.client.user && message.mentions.has(this.client.user.id);
+    // Only an explicit user mention should invoke GPT. Discord also counts
+    // broadcast, role, and reply mentions by default.
+    const mentionsBot =
+      this.client.user &&
+      message.mentions.has(this.client.user.id, {
+        ignoreEveryone: true,
+        ignoreRoles: true,
+        ignoreRepliedUser: true,
+      });
     // Link rewriting applies server-wide. Only invocations need to pass the
     // personality whitelist and rate limits below.
     if (!isCommand && !mentionsBot) {
