@@ -1,6 +1,7 @@
 import type { Snowflake } from "discord.js";
 import type z from "zod";
 import type { Command } from "./commands/_command.ts";
+import avatar from "./commands/avatar.ts";
 import help from "./commands/help.ts";
 import webSearch from "./commands/web-search.ts";
 
@@ -28,7 +29,7 @@ const TingleDevPersonality: Personality = {
   name: "TingleDev",
   userWhitelist: [USER_PANTHEON],
   guildWhitelist: [GUILD_ENDER_CHEST],
-  commands: [help, webSearch],
+  commands: [help, webSearch, avatar],
   invocationLimit: {
     count: 5,
     windowMs: 60_000,
@@ -40,7 +41,7 @@ const TingleGenericPersonality: Personality = {
   name: "Tingle",
   userWhitelist: null,
   guildWhitelist: null,
-  commands: [help, webSearch],
+  commands: [help, webSearch, avatar],
   invocationLimit: {
     count: 5,
     windowMs: 60_000,
