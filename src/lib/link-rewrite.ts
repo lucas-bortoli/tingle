@@ -22,8 +22,8 @@ const usernameCredit = " (Tingle)";
 // Embed-fixer directory and alternatives:
 // https://gist.github.com/Lexedia/bbbde4dbbf628b0bfe8476a96a977a8f
 const domains = new Map([
-  ["x.com", "fxtwitter.com"],
-  ["twitter.com", "fxtwitter.com"],
+  ["x.com", "vxtwitter.com"],
+  ["twitter.com", "vxtwitter.com"],
   ["instagram.com", "eeinstagram.com"],
   ["bsky.app", "bskx.app"],
   ["pixiv.net", "phixiv.net"],
@@ -184,7 +184,10 @@ export async function replaceSocialLinks(message: Message<true>): Promise<void> 
           try {
             webhook = await webhook.edit({ avatar: botAvatar });
             webhookAvatars.set(webhook.id, botAvatar);
-            logger.debug("Updated webhook default avatar", { ...context, webhookId: webhook.id });
+            logger.debug("Updated webhook default avatar", {
+              ...context,
+              webhookId: webhook.id,
+            });
           } catch (error) {
             logger.warn("Could not update webhook default avatar", {
               ...context,

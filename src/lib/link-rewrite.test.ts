@@ -8,7 +8,7 @@ test("rewrites supported links while preserving Discord formatting and URL suffi
     rewriteLinks(
       "**https://x.com/a/status/1?q=a#b** [post](https://mobile.twitter.com/a/status/2) <https://www.instagram.com/p/3> https://vm.tiktok.com/4.",
     ),
-    "**https://fxtwitter.com/a/status/1?q=a#b** [post](https://fxtwitter.com/a/status/2) <https://www.eeinstagram.com/p/3> https://vm.tnktok.com/4.",
+    "**https://vxtwitter.com/a/status/1?q=a#b** [post](https://vxtwitter.com/a/status/2) <https://www.eeinstagram.com/p/3> https://vm.tnktok.com/4.",
   );
 });
 
@@ -42,7 +42,7 @@ function mockDiscord(failure?: "send" | "delete", displayName = "Server name") {
     async send(options: unknown) {
       calls.push("send");
       assert.deepEqual(options, {
-        content: "https://fxtwitter.com/a/status/1",
+        content: "https://vxtwitter.com/a/status/1",
         threadId: "thread",
         username:
           displayName === "Server name" ? "Server name (Tingle)" : `${"a".repeat(70)} (Tingle)`,
@@ -73,7 +73,11 @@ function mockDiscord(failure?: "send" | "delete", displayName = "Server name") {
     flags: { has: () => false },
     content: "https://x.com/a/status/1",
     deletable: true,
-    guild: { members: { me: { id: "bot", user: { displayAvatarURL: () => "bot-avatar" } } } },
+    guild: {
+      members: {
+        me: { id: "bot", user: { displayAvatarURL: () => "bot-avatar" } },
+      },
+    },
     channel: {
       id: "thread",
       isThread: () => true,
