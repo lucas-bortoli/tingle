@@ -19,15 +19,21 @@ const unknownMessageCode = 10008;
 // Discord accepts webhook usernames up to 80 characters.
 const maxWebhookUsernameLength = 80;
 const usernameCredit = " (Tingle)";
+// Embed-fixer directory and alternatives:
+// https://gist.github.com/Lexedia/bbbde4dbbf628b0bfe8476a96a977a8f
 const domains = new Map([
   ["x.com", "fxtwitter.com"],
   ["twitter.com", "fxtwitter.com"],
-  ["instagram.com", "ddinstagram.com"],
-  ["tiktok.com", "tiktxk.com"],
+  ["instagram.com", "eeinstagram.com"],
+  ["bsky.app", "bskx.app"],
+  ["pixiv.net", "phixiv.net"],
+  ["reddit.com", "rxddit.com"],
+  ["tumblr.com", "tpmblr.com"],
+  ["tiktok.com", "tnktok.com"],
 ]);
 
 /**
- * Builds replacement text for X/Twitter, Instagram, and TikTok links.
+ * Builds replacement text for supported social media links.
  *
  * @param content The original Discord message, including any Markdown.
  * @returns The text with supported hostnames rewritten. Paths, queries, fragments,
@@ -53,10 +59,12 @@ export function rewriteLinks(content: string): string {
     for (const [source, destination] of domains) {
       if (hostname !== source && !hostname.endsWith(`.${source}`)) continue;
 
-      // FxTwitter uses one canonical host. Instagram and TikTok preserve
-      // share-link subdomains such as vm.tiktok.com.
+      // Instagram and TikTok preserve share-link subdomains, and Tumblr
+      // uses subdomains for blog names. The other services use a canonical host.
       const suffix = candidate.slice(scheme.length + hostname.length);
-      if (destination === "fxtwitter.com") return scheme + destination + suffix;
+      if (source !== "instagram.com" && source !== "tiktok.com" && source !== "tumblr.com") {
+        return scheme + destination + suffix;
+      }
 
       const subdomain = host.slice(0, hostname.length - source.length);
       return scheme + subdomain + destination + suffix;

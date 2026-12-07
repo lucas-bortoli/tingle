@@ -8,7 +8,16 @@ test("rewrites supported links while preserving Discord formatting and URL suffi
     rewriteLinks(
       "**https://x.com/a/status/1?q=a#b** [post](https://mobile.twitter.com/a/status/2) <https://www.instagram.com/p/3> https://vm.tiktok.com/4.",
     ),
-    "**https://fxtwitter.com/a/status/1?q=a#b** [post](https://fxtwitter.com/a/status/2) <https://www.ddinstagram.com/p/3> https://vm.tiktxk.com/4.",
+    "**https://fxtwitter.com/a/status/1?q=a#b** [post](https://fxtwitter.com/a/status/2) <https://www.eeinstagram.com/p/3> https://vm.tnktok.com/4.",
+  );
+});
+
+test("rewrites Bluesky, Pixiv, Reddit, and Tumblr links", () => {
+  assert.equal(
+    rewriteLinks(
+      "https://bsky.app/profile/a/post/1 https://www.pixiv.net/artworks/2 https://www.reddit.com/r/a/comments/3 https://blog.tumblr.com/post/4",
+    ),
+    "https://bskx.app/profile/a/post/1 https://phixiv.net/artworks/2 https://rxddit.com/r/a/comments/3 https://blog.tpmblr.com/post/4",
   );
 });
 

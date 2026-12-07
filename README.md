@@ -15,8 +15,8 @@ operator's ChatGPT plan through Sign in with ChatGPT.
 
 Set `CHATGPT_MODEL` to choose a model available to the signed-in account.
 
-Tingle also rewrites links from X/Twitter, Instagram, and TikTok for enhanced
-embeds. It reposts ordinary link messages through a webhook using the sender’s
+Tingle also rewrites links from X/Twitter, Instagram, TikTok, Bluesky, Pixiv,
+Reddit, and Tumblr for enhanced embeds. It reposts ordinary link messages through a webhook using the sender’s
 server display name and avatar, then deletes the original.
 
 ## Discord permissions
