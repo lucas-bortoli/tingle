@@ -1,0 +1,101 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { Collection, MessageType, type Message } from "discord.js";
+import { replaceSocialLinks, rewriteLinks } from "./link-rewrite.ts";
+
+test("rewrites supported links while preserving Discord formatting and URL suffixes", () => {
+  assert.equal(
+    rewriteLinks(
+      "**https://x.com/a/status/1?q=a#b** [post](https://mobile.twitter.com/a/status/2) <https://www.instagram.com/p/3> https://vm.tiktok.com/4.",
+    ),
+    "**https://fxtwitter.com/a/status/1?q=a#b** [post](https://fxtwitter.com/a/status/2) <https://www.ddinstagram.com/p/3> https://vm.tiktxk.com/4.",
+  );
+});
+
+test("leaves lookalikes and userinfo URLs unchanged", () => {
+  const content = "https://notx.com/a https://x.com.example/a https://x.com,@example.com/a";
+  assert.equal(rewriteLinks(content), content);
+});
+
+/** Simulates Discord's webhook and message operations for the replacement flow. */
+function mockDiscord(failure?: "send" | "delete") {
+  const calls: string[] = [];
+  const webhook = {
+    owner: { id: "bot" },
+    name: "Tingle Link Rewriter",
+    token: "test",
+    async send(options: unknown) {
+      calls.push("send");
+      assert.deepEqual(options, {
+        content: "https://fxtwitter.com/a/status/1",
+        threadId: "thread",
+        username: "Server name",
+        avatarURL: "avatar",
+        allowedMentions: { parse: [] },
+      });
+      if (failure === "send") throw new Error("send failed");
+      return { id: "repost" };
+    },
+    async deleteMessage(id: string, threadId: string) {
+      calls.push("rollback");
+      assert.equal(id, "repost");
+      assert.equal(threadId, "thread");
+    },
+  };
+  const message = {
+    author: { bot: false },
+    member: { displayName: "Server name", displayAvatarURL: () => "avatar" },
+    type: MessageType.Default,
+    attachments: new Collection(),
+    stickers: new Collection(),
+    flags: { has: () => false },
+    content: "https://x.com/a/status/1",
+    deletable: true,
+    guild: { members: { me: { id: "bot" } } },
+    channel: {
+      id: "thread",
+      isThread: () => true,
+      parent: {
+        id: "parent",
+        permissionsFor: () => ({ has: () => true }),
+        fetchWebhooks: async () => new Collection([["hook", webhook]]),
+      },
+    },
+    async delete() {
+      calls.push("delete");
+      if (failure === "delete") throw new Error("delete failed");
+    },
+  };
+  return { message, calls };
+}
+
+test("uses the parent webhook to replace a thread message", async () => {
+  const { message, calls } = mockDiscord();
+  await replaceSocialLinks(message as unknown as Message<true>);
+  assert.deepEqual(calls, ["send", "delete"]);
+});
+
+test("keeps the original after a failed send and rolls back after a failed delete", async () => {
+  for (const failure of ["send", "delete"] as const) {
+    const { message, calls } = mockDiscord(failure);
+    await replaceSocialLinks(message as unknown as Message<true>);
+    assert.deepEqual(calls, failure === "send" ? ["send"] : ["send", "delete", "rollback"]);
+  }
+});
+
+test("skips attachments, replies, and messages the bot cannot delete", async () => {
+  const { message, calls } = mockDiscord();
+  await replaceSocialLinks({
+    ...message,
+    attachments: new Collection([["file", {}]]),
+  } as unknown as Message<true>);
+  await replaceSocialLinks({
+    ...message,
+    type: MessageType.Reply,
+  } as unknown as Message<true>);
+  await replaceSocialLinks({
+    ...message,
+    deletable: false,
+  } as unknown as Message<true>);
+  assert.deepEqual(calls, []);
+});

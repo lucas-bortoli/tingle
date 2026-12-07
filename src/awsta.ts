@@ -5,6 +5,7 @@ import { CommandExecutionError, type Command } from "./commands/_command.ts";
 import type { Config } from "./config.ts";
 import ApplicationError from "./lib/application-error.ts";
 import Deferred from "./lib/deferred.ts";
+import { replaceSocialLinks } from "./lib/link-rewrite.ts";
 import createLogger from "./lib/logger.ts";
 import { Personalities, type Personality } from "./personality.ts";
 import { setHealthCheckFunction } from "./status-server.ts";
@@ -217,10 +218,21 @@ export default class Awsta {
   }
 
   /**
-   * Processes a newly created message for the applicable personality.
+   * Routes new guild messages to command handling or automatic link rewriting.
+   *
+   * @param message The message received from Discord's message-create event.
    */
   private async handleUserMessageCreate(message: Message) {
-    if (message.author.bot || message.guildId === null) return;
+    if (message.author.bot || !message.inGuild()) return;
+
+    const isCommand = message.content.startsWith(this.config.prefix);
+    const mentionsBot = this.client.user && message.mentions.has(this.client.user.id);
+    // Link rewriting applies server-wide. Only invocations need to pass the
+    // personality whitelist and rate limits below.
+    if (!isCommand && !mentionsBot) {
+      await replaceSocialLinks(message);
+      return;
+    }
 
     const personality = Personalities.find((p) => {
       if (p.guildWhitelist !== null && !p.guildWhitelist.includes(message.guildId!)) return false;
@@ -233,16 +245,14 @@ export default class Awsta {
     let removeGearReaction: (() => void) | null = null;
 
     try {
-      if (message.content.startsWith(this.config.prefix)) {
+      if (isCommand) {
         if (await this.handleRateLimits(message, personality)) return;
         removeGearReaction = this.addReaction(message, "⚙️");
         await this.handleLegacyMessageCommandDispatch(message, personality);
-      } else if (this.client.user && message.mentions.has(this.client.user?.id)) {
+      } else {
         if (await this.handleRateLimits(message, personality)) return;
         removeGearReaction = this.addReaction(message, "⚙️");
         await this.handleNaturalLanguageCommandDispatch(message, personality);
-      } else {
-        // this message is not directed at us
       }
     } catch (error) {
       logger.error("Failed to handle message", {
