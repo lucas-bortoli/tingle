@@ -11,8 +11,14 @@ const logger = createLogger("LinkRewrite");
 // Keep only in-flight requests. A later message must be able to recover if a
 // webhook is deleted or a lookup fails.
 const webhookLookups = new Map<string, Promise<Webhook>>();
+// Track the bot avatar applied in this process so existing webhooks are updated
+// once and again if Tingle's avatar changes.
+const webhookAvatars = new Map<string, string>();
 const webhookName = "Tingle Link Rewriter";
 const unknownMessageCode = 10008;
+// Discord accepts webhook usernames up to 80 characters.
+const maxWebhookUsernameLength = 80;
+const usernameCredit = " (Tingle)";
 const domains = new Map([
   ["x.com", "fxtwitter.com"],
   ["twitter.com", "fxtwitter.com"],
@@ -87,7 +93,8 @@ function describeError(error: unknown): {
  * Replaces an ordinary guild message containing a supported social link.
  * The webhook uses the sender's server display name and avatar. Discord stores
  * the webhook on the parent channel for threads, but the repost goes to the
- * original thread.
+ * original thread. The webhook username includes a Tingle attribution, and the
+ * webhook's default avatar is synchronized with Tingle's user avatar.
  *
  * A failed send leaves the original intact. If Discord accepts the repost but
  * deleting the original fails, attempt to remove the repost to avoid a
@@ -150,18 +157,37 @@ export async function replaceSocialLinks(message: Message<true>): Promise<void> 
     const parent = webhookChannel;
     let lookup = webhookLookups.get(parent.id);
     if (!lookup) {
-      lookup = parent
-        .fetchWebhooks()
-        .then((webhooks) => {
-          // Ownership and a token let us send through this webhook and roll back
-          // the repost if deleting the original fails.
-          const existing = webhooks.find(
-            (hook) => hook.owner?.id === bot.id && hook.name === webhookName && !!hook.token,
-          );
-          if (existing) return existing;
-          return parent.createWebhook({ name: webhookName });
-        })
-        .finally(() => webhookLookups.delete(parent.id));
+      lookup = (async () => {
+        const webhooks = await parent.fetchWebhooks();
+        // Ownership and a token let us send through this webhook and roll back
+        // the repost if deleting the original fails.
+        let webhook = webhooks.find(
+          (hook) => hook.owner?.id === bot.id && hook.name === webhookName && !!hook.token,
+        );
+
+        const botAvatar = bot.user.displayAvatarURL({ extension: "png" });
+        if (!webhook) {
+          webhook = await parent.createWebhook({ name: webhookName });
+        }
+
+        // Discord stores a separate image for each webhook. Update existing
+        // webhooks too, and retry on a later message if synchronization fails.
+        if (webhookAvatars.get(webhook.id) !== botAvatar) {
+          try {
+            webhook = await webhook.edit({ avatar: botAvatar });
+            webhookAvatars.set(webhook.id, botAvatar);
+            logger.debug("Updated webhook default avatar", { ...context, webhookId: webhook.id });
+          } catch (error) {
+            logger.warn("Could not update webhook default avatar", {
+              ...context,
+              webhookId: webhook.id,
+              error: describeError(error),
+            });
+          }
+        }
+
+        return webhook;
+      })().finally(() => webhookLookups.delete(parent.id));
       webhookLookups.set(parent.id, lookup);
     }
     const webhook = await lookup;
@@ -174,10 +200,19 @@ export async function replaceSocialLinks(message: Message<true>): Promise<void> 
     const avatarURL =
       message.member?.displayAvatarURL(avatarOptions) ??
       message.author.displayAvatarURL(avatarOptions);
+    // Leave room for the attribution without cutting a surrogate pair in half.
+    const displayName = message.member?.displayName ?? message.author.displayName;
+    const nameLimit = maxWebhookUsernameLength - usernameCredit.length;
+    let truncatedName = "";
+    for (const character of displayName) {
+      if (truncatedName.length + character.length > nameLimit) break;
+      truncatedName += character;
+    }
+
     const repost = await webhook.send({
       content,
       threadId,
-      username: message.member?.displayName ?? message.author.displayName,
+      username: truncatedName + usernameCredit,
       avatarURL,
       // The original already handled notifications. Suppress them on the copy.
       allowedMentions: { parse: [] },

@@ -18,18 +18,25 @@ test("leaves lookalikes and userinfo URLs unchanged", () => {
 });
 
 /** Simulates Discord's webhook and message operations for the replacement flow. */
-function mockDiscord(failure?: "send" | "delete") {
+function mockDiscord(failure?: "send" | "delete", displayName = "Server name") {
   const calls: string[] = [];
   const webhook = {
+    id: "hook",
     owner: { id: "bot" },
     name: "Tingle Link Rewriter",
     token: "test",
+    async edit(options: { avatar: string }) {
+      calls.push("edit");
+      assert.equal(options.avatar, "bot-avatar");
+      return webhook;
+    },
     async send(options: unknown) {
       calls.push("send");
       assert.deepEqual(options, {
         content: "https://fxtwitter.com/a/status/1",
         threadId: "thread",
-        username: "Server name",
+        username:
+          displayName === "Server name" ? "Server name (Tingle)" : `${"a".repeat(70)} (Tingle)`,
         avatarURL: "avatar",
         allowedMentions: { parse: [] },
       });
@@ -45,7 +52,7 @@ function mockDiscord(failure?: "send" | "delete") {
   const message = {
     author: { bot: false },
     member: {
-      displayName: "Server name",
+      displayName,
       displayAvatarURL: (options: { extension: string }) => {
         assert.equal(options.extension, "png");
         return "avatar";
@@ -57,7 +64,7 @@ function mockDiscord(failure?: "send" | "delete") {
     flags: { has: () => false },
     content: "https://x.com/a/status/1",
     deletable: true,
-    guild: { members: { me: { id: "bot" } } },
+    guild: { members: { me: { id: "bot", user: { displayAvatarURL: () => "bot-avatar" } } } },
     channel: {
       id: "thread",
       isThread: () => true,
@@ -78,7 +85,7 @@ function mockDiscord(failure?: "send" | "delete") {
 test("uses the parent webhook to replace a thread message", async () => {
   const { message, calls } = mockDiscord();
   await replaceSocialLinks(message as unknown as Message<true>);
-  assert.deepEqual(calls, ["send", "delete"]);
+  assert.deepEqual(calls, ["edit", "send", "delete"]);
 });
 
 test("keeps the original after a failed send and rolls back after a failed delete", async () => {
@@ -104,4 +111,12 @@ test("skips attachments, replies, and messages the bot cannot delete", async () 
     deletable: false,
   } as unknown as Message<true>);
   assert.deepEqual(calls, []);
+});
+
+test("truncates long display names while retaining the Tingle credit", async () => {
+  const { message, calls } = mockDiscord(undefined, `${"a".repeat(70)}😀more`);
+
+  await replaceSocialLinks(message as unknown as Message<true>);
+
+  assert.deepEqual(calls, ["send", "delete"]);
 });
