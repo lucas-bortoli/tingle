@@ -24,7 +24,7 @@ const usernameCredit = " (Tingle)";
 const domains = new Map([
   ["x.com", "vxtwitter.com"],
   ["twitter.com", "vxtwitter.com"],
-  ["instagram.com", "eeinstagram.com"],
+  ["instagram.com", "oginstagram.com"],
   ["bsky.app", "bskx.app"],
   ["pixiv.net", "phixiv.net"],
   ["reddit.com", "rxddit.com"],

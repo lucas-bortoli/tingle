@@ -8,7 +8,7 @@ test("rewrites supported links while preserving Discord formatting and URL suffi
     rewriteLinks(
       "**https://x.com/a/status/1?q=a#b** [post](https://mobile.twitter.com/a/status/2) <https://www.instagram.com/p/3> https://vm.tiktok.com/4.",
     ),
-    "**https://vxtwitter.com/a/status/1?q=a#b** [post](https://vxtwitter.com/a/status/2) <https://www.eeinstagram.com/p/3> https://vm.tnktok.com/4.",
+    "**https://vxtwitter.com/a/status/1?q=a#b** [post](https://vxtwitter.com/a/status/2) <https://www.oginstagram.com/p/3> https://vm.tnktok.com/4.",
   );
 });
 
