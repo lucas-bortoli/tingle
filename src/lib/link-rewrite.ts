@@ -27,7 +27,7 @@ const domains = new Map([
   ["instagram.com", "oginstagram.com"],
   ["bsky.app", "bskx.app"],
   ["pixiv.net", "phixiv.net"],
-  ["reddit.com", "rxddit.com"],
+  ["reddit.com", "redditez.com"],
   ["tumblr.com", "tpmblr.com"],
   ["tiktok.com", "tnktok.com"],
 ]);

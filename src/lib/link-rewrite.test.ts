@@ -17,7 +17,7 @@ test("rewrites Bluesky, Pixiv, Reddit, and Tumblr links", () => {
     rewriteLinks(
       "https://bsky.app/profile/a/post/1 https://www.pixiv.net/artworks/2 https://www.reddit.com/r/a/comments/3 https://blog.tumblr.com/post/4",
     ),
-    "https://bskx.app/profile/a/post/1 https://phixiv.net/artworks/2 https://rxddit.com/r/a/comments/3 https://blog.tpmblr.com/post/4",
+    "https://bskx.app/profile/a/post/1 https://phixiv.net/artworks/2 https://redditez.com/r/a/comments/3 https://blog.tpmblr.com/post/4",
   );
 });
 
